@@ -23,6 +23,7 @@ const pocetna_brzina_loptice = 4;
 const faktor_ubrzanja = 1.1;
 const max_brzina_loptice = 10;
 
+//konstante igre
 const interval_osvjezavanja = 1000 / 60; // 60 FPS
 const boje_cigli = [
     "rgb(153, 51, 0)",    // 1. red - smeđe
@@ -31,6 +32,7 @@ const boje_cigli = [
     "rgb(0, 255, 0)",     // 4. red - zeleno
     "rgb(255, 255, 153)"  // 5. red - žuto
 ];
+var najboljiRezultat = 0; // varijabla koja cuva najbolji rezultat
 var broj_bodova = 0;
 var stanjeIgre = "start"; // pocetno stanje igre
 var cigle = []; // niz koji ce sadrzavati sve cigle
@@ -136,6 +138,18 @@ function drawLopta() {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(lopta.x, lopta.y, lopta.velicina, lopta.velicina);
     draw3DRub(lopta.x, lopta.y, lopta.velicina, lopta.velicina);
+}
+
+function drawScore(){
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 18px Helvetica";
+    ctx.textBaseline = "top";
+
+    ctx.textAlign = "left";
+    ctx.fillText("Score: " + broj_bodova, 20, 20);
+
+    ctx.textAlign = "right";
+    ctx.fillText("Best: " + najboljiRezultat, c.width - 100, 20);
 } 
 
 function movePalica() {
@@ -207,6 +221,23 @@ function odbijOdCigli() {
     }
 }
 
+function ucitajNajboljiRezultat() {
+    if (localStorage.najboljiRezultat){
+        najboljiRezultat = Number(localStorage.najboljiRezultat);
+    } else {
+        localStorage.najboljiRezultat = 0;// inicijalizacija ako ne postoji
+        najboljiRezultat = 0;
+    }
+    
+}
+
+function azurirajNajboljiRezultat() {
+    if (broj_bodova > najboljiRezultat) {
+        najboljiRezultat = broj_bodova;
+        localStorage.najboljiRezultat = najboljiRezultat;   
+    }
+}
+
 function gameOver(poruka) {
     clearInterval(interval);
     stanjeIgre = "kraj";
@@ -231,10 +262,12 @@ function updateGame() {
     odbijOdCigli();
     odbijOdPalice();
     odbijOdCanvasa();
+    azurirajNajboljiRezultat();
 
     drawCigle();
     drawPalica();
     drawLopta();
+    drawScore();
 
     if (lopta.y > c.height) gameOver("GAME OVER");
     if (broj_bodova === broj_cigli) gameOver("YOU WIN!");
@@ -276,4 +309,5 @@ document.addEventListener("keyup", function (event) {
     }
 });
 
+ucitajNajboljiRezultat();
 drawStartScreen();
